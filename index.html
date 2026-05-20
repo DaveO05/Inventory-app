@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steward — Inventory & Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay" class="auth-overlay">
+  <div class="auth-card">
+    <button class="auth-close" onclick="closeAuthModal()">✕</button>
+    <div class="auth-brand"><span>◈</span> Steward</div>
+    <div id="auth-title-desc" class="auth-desc">Sign in to access your team inventory and checklists.</div>
+    
+    <div class="field" style="text-align:left;">
+      <label>Email Address</label>
+      <input type="email" id="auth-email" placeholder="you@company.com">
+    </div>
+    
+    <div class="field" style="text-align:left;">
+      <label>Password (6+ characters)</label>
+      <input type="password" id="auth-pass" placeholder="••••••••">
+    </div>
+    
+    <div class="field" id="auth-confirm-pass-group" style="text-align:left; display:none;">
+      <label>Confirm Password</label>
+      <input type="password" id="auth-pass-confirm" placeholder="••••••••">
+    </div>
+    
+    <div class="auth-error-msg" id="auth-err"></div>
+    
+    <div id="view-signin">
+      <button class="btn primary auth-btn" onclick="handleLogin()">Sign In</button>
+      <div class="auth-toggle">Don't have an account? <span onclick="toggleAuthView('signup')">Create account</span></div>
+    </div>
+    
+    <div id="view-signup" style="display:none">
+      <button class="btn primary auth-btn" onclick="handleSignup()">Create Account</button>
+      <div class="auth-toggle">Already have an account? <span onclick="toggleAuthView('signin')">Sign in</span></div>
+    </div>
+    
+    <div class="auth-divider">
+      <span>OR</span>
+    </div>
+    
+    <button class="btn auth-google-btn" onclick="handleGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Sign in with Google
+    </button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Steward</div>
+      <div class="brand-sub">Inventory + Checklists</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Overview</div>
+      <button class="nav-item active" onclick="go('dashboard')"><span class="nav-icon">◈</span> Dashboard</button>
+      <div class="nav-label">Inventory</div>
+      <button class="nav-item" onclick="go('inventory')"><span class="nav-icon">⬡</span> All Items <span class="nav-badge" id="nb-all">0</span></button>
+      <button class="nav-item" onclick="go('inventory','church')"><span class="nav-icon">✦</span> Church <span class="nav-badge" id="nb-church">0</span></button>
+      <button class="nav-item" onclick="go('inventory','personal')"><span class="nav-icon">◉</span> Personal <span class="nav-badge" id="nb-personal">0</span></button>
+      <button class="nav-item" onclick="go('inventory','event')"><span class="nav-icon">◇</span> Event <span class="nav-badge" id="nb-event">0</span></button>
+      <button class="nav-item" onclick="go('inventory','other')"><span class="nav-icon">○</span> Other <span class="nav-badge" id="nb-other">0</span></button>
+      <div class="nav-label">Events</div>
+      <button class="nav-item" onclick="go('events')"><span class="nav-icon">◈</span> Event Packs <span class="nav-badge" id="nb-ev">0</span></button>
+      <div class="nav-label">Checklists</div>
+      <button class="nav-item" onclick="go('checklists')"><span class="nav-icon">☰</span> All Lists <span class="nav-badge" id="nb-cl">0</span></button>
+      <div class="nav-label">Team & Schedules</div>
+      <button class="nav-item" onclick="go('team')"><span class="nav-icon">👥</span> Directory <span class="nav-badge" id="nb-team">0</span></button>
+      <button class="nav-item" onclick="go('schedules')"><span class="nav-icon">📅</span> Rosters <span class="nav-badge" id="nb-sched">0</span></button>
+    </nav>
+    <div class="sidebar-footer">Steward v2.0 · Firebase Sync</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="g-search" placeholder="Search everything…" oninput="handleSearch()">
+      </div>
+      <button class="btn primary" id="add-btn"    onclick="openAddModal()"  style="display:none">+ Add Item</button>
+      <button class="btn"         id="add-cl-btn" onclick="openAddClModal()" style="display:none">+ New Checklist</button>
+      <button class="btn primary" id="add-ev-btn" onclick="openEvCreate()"   style="display:none">+ New Pack</button>
+      <button class="btn primary" id="add-sched-btn" onclick="openSchedModal()" style="display:none">+ New Roster</button>
+      <button class="btn" onclick="handleLogout()" style="margin-left:12px;background:transparent;border-color:var(--border-strong)">Logout</button>
+    </div>
+
+    <div class="content">
+      <!-- GUEST PREVIEW BANNER -->
+      <div id="guest-banner" style="display:none;background:var(--success-bg);color:var(--success);border:1px solid rgba(25,128,56,0.15);padding:12px 20px;border-radius:var(--radius);margin-bottom:1.5rem;font-weight:500;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow-sm);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">✨</span>
+          <span><strong>Read-Only Mode:</strong> You are browsing as a guest. Sign in or create an account to start adding, editing, or managing items, checklists, and rosters.</span>
+        </div>
+        <button class="btn sm primary" onclick="showAuthModal()" style="white-space:nowrap;box-shadow:none;">Sign In / Sign Up</button>
+      </div>
+
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="dash-stats"></div>
+        <div class="dash-grid">
+          <div class="widget"><div class="widget-title">Recent Activity</div><div id="dash-act"></div></div>
+          <div class="widget"><div class="widget-title">By Category</div><div id="dash-cats"></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-inventory">
+        <div class="stats-grid" id="inv-stats"></div>
+        <div class="filter-bar">
+          <span class="filter-label">Category:</span>
+          <div id="cat-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <select class="filter-sort" id="sort-sel" onchange="renderInv()">
+            <option value="name">A – Z</option>
+            <option value="qty-asc">Qty ↑</option>
+            <option value="qty-desc">Qty ↓</option>
+            <option value="subcat">Sub-cat</option>
+          </select>
+        </div>
+        <div id="subcat-row" style="display:none" class="subcat-row">
+          <span class="subcat-row-lbl">Sub-cat:</span>
+          <div id="subcat-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        
+        <!-- QUICK ADD ROW -->
+        <div class="quick-add-row" id="quick-add">
+          <input type="text" id="qa-name" placeholder="⚡ Quick Add Item Name..." onkeydown="if(event.key==='Enter') saveQuickAdd()">
+          <select id="qa-cat">
+            <option value="church">Church</option>
+            <option value="personal">Personal</option>
+            <option value="event">Event</option>
+            <option value="other">Other</option>
+          </select>
+          <input type="number" id="qa-qty" min="1" value="1" title="Quantity">
+          <button class="btn primary" onclick="saveQuickAdd()">Add</button>
+        </div>
+
+        <div class="items-grid" id="inv-items"></div>
+      </div>
+
+      <div class="page" id="page-events">
+        <div class="stats-grid" id="ev-stats"></div>
+        <div class="ev-tabs">
+          <button class="ev-tab active" onclick="switchEvTab('all')">All Packs</button>
+          <button class="ev-tab" onclick="switchEvTab('active')">🟢 Active</button>
+          <button class="ev-tab" onclick="switchEvTab('draft')">Draft</button>
+          <button class="ev-tab" onclick="switchEvTab('returned')">Returned</button>
+        </div>
+        <div class="event-grid" id="ev-cards"></div>
+      </div>
+
+      <div class="page" id="page-checklists">
+        <div class="cl-grid" id="cl-cards"></div>
+      </div>
+      
+      <div class="page" id="page-team">
+        <div class="stats-grid" id="team-stats"></div>
+        <div class="items-grid" id="team-cards"></div>
+      </div>
+
+      <div class="page" id="page-schedules">
+        <div class="event-grid" id="sched-cards"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ITEM MODAL (Drawer Trial) -->
+<div class="drawer-overlay" id="item-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title" id="item-modal-title">Add New Item</div><button class="drawer-close" onclick="closeItemModal()">×</button></div>
+    <div class="drawer-body">
+      
+      <div class="form-section-title">Basic Info</div>
+      
+      <div class="img-upload-zone" id="img-zone" onclick="document.getElementById('f-img').click()">
+        <input type="file" id="f-img" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
+        <div id="img-preview" style="display:none"></div>
+        <div class="img-upload-prompt" id="img-prompt">
+          <span style="font-size:24px">📷</span>
+          <span>Click to add photo</span>
+        </div>
+        <button class="btn sm danger" id="img-clear-btn" style="display:none;position:absolute;top:8px;right:8px;padding:3px 8px" onclick="event.stopPropagation();clearImage()">✕</button>
+      </div>
+
+      <div class="field"><label>Item Name *</label><input id="f-name" type="text" placeholder="e.g. Folding chairs, Bible study kit…"></div>
+      <div class="field-row">
+        <div class="field"><label>Main Category</label>
+          <select id="f-cat" onchange="onCatChange()">
+            <option value="church">Church</option>
+            <option value="personal">Personal</option>
+            <option value="event">Event</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Quantity</label><input id="f-qty" type="number" min="0" value="1"></div>
+      </div>
+      <!-- sub-cat panel renders here -->
+      <div id="sc-panel-wrap"></div>
+      <div class="field"><label>Estimated Value ($)</label><input id="f-value" type="number" min="0" step="0.01" placeholder="0.00"></div>
+
+      <div class="form-section-title">Tracking & Storage</div>
+      <datalist id="location-list"></datalist>
+      <div class="field" id="wrap-location"><label>Location / Storage</label><input id="f-location" list="location-list" autocomplete="off" placeholder="e.g. Storage room A, shelf 2"></div>
+      
+      <div class="field-row">
+        <div class="field"><label>Condition</label><select id="f-cond"><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor — needs attention</option></select></div>
+        <div class="field"><label>Low Alert (qty)</label><input id="f-low" type="number" min="0" value="3"></div>
+      </div>
+
+      <div class="form-section-title">Details</div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Details, condition, who it belongs to…"></textarea></div>
+      
+    </div>
+    <div class="drawer-footer">
+      <button class="btn" onclick="closeItemModal()">Cancel</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveItem(true)">Save & Add Another</button>
+        <button class="btn primary" onclick="saveItem(false)">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST MODAL -->
+<div class="drawer-overlay" id="new-cl-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title">New Checklist</div><button class="drawer-close" onclick="document.getElementById('new-cl-modal').classList.remove('open')">×</button></div>
+    <div class="drawer-body">
+      <div class="field"><label>Name *</label><input id="cl-f-name" placeholder="e.g. Sunday Service Setup"></div>
+      <div class="field"><label>Category</label><select id="cl-f-cat"><option value="church">Church</option><option value="personal">Personal</option><option value="event">Event</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Description</label><input id="cl-f-desc" placeholder="What is this checklist for?"></div>
+    </div>
+    <div class="drawer-footer"><button class="btn" onclick="document.getElementById('new-cl-modal').classList.remove('open')">Cancel</button><button class="btn primary" onclick="createChecklist()">Create</button></div>
+  </div>
+</div>
+
+<!-- CHECKLIST DETAIL -->
+<div class="drawer-overlay" id="cl-det-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title" id="cl-det-name">Checklist</div><button class="drawer-close" onclick="closeClDet()">×</button></div>
+    <div class="drawer-body">
+      <div class="cl-det-hdr">
+        <span id="cl-det-cnt" style="font-size:13px;color:var(--ink-muted);min-width:80px">0/0</span>
+        <div class="cl-det-prog"><div class="cl-det-fill" id="cl-det-fill" style="width:0%"></div></div>
+        <span id="cl-det-pct" style="font-size:13px;font-weight:600;min-width:36px;text-align:right">0%</span>
+      </div>
+      <div class="cl-add-row" style="display:flex;gap:8px">
+        <input id="new-task-in" placeholder="Add task and press Enter…" style="flex:2" onkeydown="if(event.key==='Enter')addTask()">
+        <select id="cl-task-assignee" style="flex:1;padding:8px;border:1px solid var(--border-strong);border-radius:4px;font-family:'DM Sans',sans-serif;font-size:13px"><option value="">-- Assign --</option></select>
+        <button class="btn primary" onclick="addTask()">Add</button>
+      </div>
+      <div class="cl-items" id="cl-task-list"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn danger" onclick="deleteChecklist()">Delete List</button>
+      <button class="btn" onclick="clearDone()">Clear Completed</button>
+      <button class="btn primary" onclick="closeClDet()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT CREATE -->
+<div class="drawer-overlay" id="ev-create-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title" id="ev-modal-title">New Event Pack</div><button class="drawer-close" onclick="closeEvCreate()">×</button></div>
+    <div class="drawer-body">
+      <div class="field-row">
+        <div class="field"><label>Pack Name *</label><input id="ev-f-name" placeholder="e.g. Sunday Morning Service"></div>
+        <div class="field"><label>Category</label><select id="ev-f-cat"><option value="church">Church</option><option value="event">Event</option><option value="personal">Personal</option><option value="other">Other</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Event Date</label><input id="ev-f-date" type="date"></div>
+        <div class="field"><label>Location</label><input id="ev-f-loc" placeholder="e.g. Main Hall"></div>
+      </div>
+      <div class="field"><label>Description</label><input id="ev-f-desc" placeholder="What is this pack for?"></div>
+      <div class="ev-sec-title" style="margin-top:1.25rem">Select Items for Pack</div>
+      <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 12px" id="ev-picker"></div>
+      <div class="ev-sec-title" style="margin-top:1.25rem">Attach Checklist (optional)</div>
+      <select id="ev-f-cl" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--cream);color:var(--ink)"><option value="">— None —</option></select>
+    </div>
+    <div class="drawer-footer"><button class="btn" onclick="closeEvCreate()">Cancel</button><button class="btn primary" onclick="saveEv()">Save Pack</button></div>
+  </div>
+</div>
+
+<!-- EVENT DETAIL -->
+<div class="drawer-overlay" id="ev-det-modal">
+  <div class="drawer">
+    <div class="drawer-hdr">
+      <div><div class="drawer-title" id="ev-det-name">Pack</div><div style="font-size:12px;color:var(--ink-muted);margin-top:3px" id="ev-det-meta"></div></div>
+      <button class="drawer-close" onclick="closeEvDet()">×</button>
+    </div>
+    <div class="drawer-body">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;padding:12px 16px;background:var(--cream);border-radius:var(--r-sm);border:1px solid var(--border)">
+        <span style="font-size:13px;font-weight:500;flex:1">Status: <span id="ev-det-status"></span></span>
+        <button id="ev-act-btn" class="deploy-btn go" onclick="handleEvAct()">Deploy Pack</button>
+      </div>
+      <div class="ev-sec-title">Items</div><div id="ev-det-items"></div>
+      <div id="ev-det-cl-wrap" style="display:none;margin-top:1rem"><div class="ev-sec-title">Attached Checklist</div><div id="ev-det-cl"></div></div>
+    </div>
+    <div class="drawer-footer"><button class="btn danger" onclick="deleteEv()">Delete Pack</button><button class="btn" onclick="closeEvDet()">Close</button></div>
+  </div>
+</div>
+
+<!-- TEAM MEMBER EDIT MODAL -->
+<div class="drawer-overlay" id="team-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title" id="team-modal-title">Edit Team Member</div><button class="drawer-close" onclick="closeTeamModal()">×</button></div>
+    <div class="drawer-body">
+      <div class="field"><label>Name</label><input id="tm-f-name" type="text"></div>
+      <div class="field"><label>Group (e.g. Media, Choir)</label><input id="tm-f-group" type="text"></div>
+      <div class="field">
+        <label>System Role</label>
+        <select id="tm-f-role">
+          <option value="member">Member (View Only)</option>
+          <option value="leader">Group Leader (Can Assign Tasks)</option>
+          <option value="admin">Admin (Full Access)</option>
+        </select>
+      </div>
+    </div>
+    <div class="drawer-footer"><button class="btn" onclick="closeTeamModal()">Cancel</button><button class="btn primary" onclick="saveTeamMember()">Save</button></div>
+  </div>
+</div>
+
+<!-- SCHEDULE MODAL -->
+<div class="drawer-overlay" id="sched-modal">
+  <div class="drawer">
+    <div class="drawer-hdr"><div class="drawer-title" id="sched-modal-title">New Roster</div><button class="drawer-close" onclick="closeSchedModal()">×</button></div>
+    <div class="drawer-body">
+      <div class="field"><label>Event / Service Name *</label><input id="sch-f-name" placeholder="e.g. Sunday Morning Service"></div>
+      <div class="field-row">
+        <div class="field"><label>Date *</label><input id="sch-f-date" type="date"></div>
+        <div class="field"><label>Time</label><input id="sch-f-time" type="time"></div>
+      </div>
+      
+      <div class="form-section-title">Roster Assignments</div>
+      <div id="sch-roles-list"></div>
+      <div class="cl-add-row" style="margin-top:1rem">
+        <input id="sch-new-role" placeholder="Role (e.g. Soundboard)..." style="flex:1">
+        <select id="sch-new-person" style="flex:1;padding:8px;border:1px solid var(--border-strong);border-radius:4px;"><option value="">-- Unassigned --</option></select>
+        <button class="btn primary" onclick="addSchedRole()">Add</button>
+      </div>
+    </div>
+    <div class="drawer-footer"><button class="btn" onclick="closeSchedModal()">Cancel</button><button class="btn primary" onclick="saveSched()">Save Roster</button></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
