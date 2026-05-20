@@ -97,6 +97,7 @@
       <button class="btn"         id="add-cl-btn" onclick="openAddClModal()" style="display:none">+ New Checklist</button>
       <button class="btn primary" id="add-ev-btn" onclick="openEvCreate()"   style="display:none">+ New Pack</button>
       <button class="btn primary" id="add-sched-btn" onclick="openSchedModal()" style="display:none">+ New Roster</button>
+      <button class="btn primary" id="add-team-btn" onclick="openInviteModal()" style="display:none">👥 Invite People</button>
       <button class="btn" onclick="handleLogout()" style="margin-left:12px;background:transparent;border-color:var(--border-strong)">Logout</button>
     </div>
 
@@ -332,6 +333,55 @@
       </div>
     </div>
     <div class="drawer-footer"><button class="btn" onclick="closeTeamModal()">Cancel</button><button class="btn primary" onclick="saveTeamMember()">Save</button></div>
+  </div>
+</div>
+
+<!-- INVITE TEAM MEMBERS MODAL -->
+<div class="drawer-overlay" id="invite-modal">
+  <div class="drawer">
+    <div class="drawer-hdr">
+      <div class="drawer-title">Invite Team Members</div>
+      <button class="drawer-close" onclick="closeInviteModal()">×</button>
+    </div>
+    <div class="drawer-body">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <span style="font-size:40px;display:block;margin-bottom:0.5rem;">👥</span>
+        <h3 style="margin:0 0 0.5rem 0;color:var(--text-primary);">Bring your team together</h3>
+        <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.4;">
+          Invite others to join <strong>Inventarium</strong>. Share the link below so they can register and join your workspace.
+        </p>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:8px;">Shareable Link</div>
+      <div class="field" style="margin-bottom:1.5rem;">
+        <div style="display:flex;gap:8px;">
+          <input id="invite-link-input" type="text" readonly style="flex:1;background:var(--bg-app);color:var(--text-secondary);cursor:default;font-family:monospace;font-size:12px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);outline:none;" value="">
+          <button class="btn primary" id="copy-invite-btn" onclick="copyInviteLink()" style="white-space:nowrap;min-width:80px;justify-content:center;">Copy</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px;display:flex;align-items:center;gap:4px;">
+          <span>🔒</span> <span>New signups register as read-only <strong>Members</strong> until promoted by an Admin.</span>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:8px;">Invitation Message Template</div>
+      <div class="field" style="margin-bottom:1.5rem;">
+        <textarea id="invite-msg-input" readonly rows="4" style="width:100%;resize:none;background:var(--bg-app);color:var(--text-secondary);font-size:12px;line-height:1.4;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit;outline:none;box-sizing:border-box;"></textarea>
+        <button class="btn" id="copy-msg-btn" onclick="copyInviteMsg()" style="margin-top:8px;width:100%;justify-content:center;font-weight:500;">📋 Copy Message Template</button>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:8px;">Onboarding Steps</div>
+      <div style="background:var(--success-bg);color:var(--success);border-radius:var(--radius);padding:12px 16px;font-size:12px;line-height:1.5;border:1px solid rgba(25,128,56,0.15);">
+        <ol style="margin:0;padding-left:16px;font-weight:400;">
+          <li style="margin-bottom:4px;">Share the workspace link or message with your team.</li>
+          <li style="margin-bottom:4px;">They open the link, click <strong>Create an Account</strong>, and sign up.</li>
+          <li style="margin-bottom:4px;">They will instantly appear in the <strong>Team Directory</strong> as a view-only Member.</li>
+          <li>As an Admin, click <strong>Edit Role</strong> next to their name in the Directory to promote them.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn" onclick="closeInviteModal()" style="width:100%;justify-content:center;">Close</button>
+    </div>
   </div>
 </div>
 

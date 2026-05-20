@@ -78,11 +78,20 @@ auth.onAuthStateChanged(async user => {
     // Fetch user role
     const userDoc = await db.collection('users').doc(user.uid).get();
     if (!userDoc.exists) {
-      userRole = 'admin'; // First time fallback
+      // Check if this is the very first user in the system
+      const usersSnap = await db.collection('users').limit(1).get();
+      const isFirstUser = usersSnap.empty;
+      const assignedRole = isFirstUser ? 'admin' : 'member';
+      
+      userRole = assignedRole;
       await db.collection('users').doc(user.uid).set({
-        email: user.email, role: 'admin', name: user.email.split('@')[0], group: '', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        email: user.email, 
+        role: assignedRole, 
+        name: user.email.split('@')[0], 
+        group: '', 
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      migrateLocalToCloud(); // Push old local data to cloud
+      if (isFirstUser) migrateLocalToCloud(); // Push old local data to cloud
     } else {
       userRole = userDoc.data().role || 'member';
     }
@@ -273,6 +282,7 @@ function go(page, cat) {
   document.getElementById('add-cl-btn').style.display = page==='checklists' ? '':'none';
   document.getElementById('add-ev-btn').style.display = page==='events'     ? '':'none';
   document.getElementById('add-sched-btn').style.display = page==='schedules' ? '':'none';
+  document.getElementById('add-team-btn').style.display = page==='team' ? '':'none';
   if(page==='dashboard')  renderDash();
   if(page==='inventory')  renderInv();
   if(page==='checklists') renderCL();
@@ -798,6 +808,78 @@ async function saveTeamMember() {
     role: document.getElementById('tm-f-role').value
   });
   closeTeamModal();
+}
+
+function openInviteModal() {
+  if (!currentUser) {
+    showAuthModal("Please sign in or create an account to invite team members.");
+    return;
+  }
+  
+  const origin = window.location.origin;
+  const inviteLink = origin.includes('localhost') || origin.includes('127.0.0.1')
+    ? 'https://inventory-49e8a.web.app' 
+    : origin;
+
+  const linkInput = document.getElementById('invite-link-input');
+  const msgInput = document.getElementById('invite-msg-input');
+  
+  if (linkInput) linkInput.value = inviteLink;
+  if (msgInput) {
+    msgInput.value = `Hey team! Join our Inventarium workspace to keep our inventory, checklists, and rosters in sync.\n\nRegister your account here:\n${inviteLink}\n\nOnce you sign up, let me know so I can activate your system permissions!`;
+  }
+  
+  document.getElementById('invite-modal').classList.add('open');
+}
+
+function closeInviteModal() {
+  document.getElementById('invite-modal').classList.remove('open');
+}
+
+function copyInviteLink() {
+  const linkInput = document.getElementById('invite-link-input');
+  if (!linkInput) return;
+  linkInput.select();
+  linkInput.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(linkInput.value).then(() => {
+    const btn = document.getElementById('copy-invite-btn');
+    if (!btn) return;
+    const originalText = btn.textContent;
+    btn.textContent = 'Copied! ✓';
+    const originalBg = btn.style.background;
+    const originalBc = btn.style.borderColor;
+    btn.style.background = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = originalBg;
+      btn.style.borderColor = originalBc;
+    }, 2000);
+  });
+}
+
+function copyInviteMsg() {
+  const msgInput = document.getElementById('invite-msg-input');
+  if (!msgInput) return;
+  msgInput.select();
+  navigator.clipboard.writeText(msgInput.value).then(() => {
+    const btn = document.getElementById('copy-msg-btn');
+    if (!btn) return;
+    const originalText = btn.textContent;
+    btn.textContent = 'Copied Message! ✓';
+    const originalBg = btn.style.background;
+    const originalColor = btn.style.color;
+    const originalBc = btn.style.borderColor;
+    btn.style.background = 'var(--success)';
+    btn.style.color = '#fff';
+    btn.style.borderColor = 'var(--success)';
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = originalBg;
+      btn.style.color = originalColor;
+      btn.style.borderColor = originalBc;
+    }, 2000);
+  });
 }
 
 // ═══════════════════════════════════════
