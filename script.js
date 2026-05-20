@@ -970,7 +970,33 @@ async function saveSched() {
 // MISC
 // ═══════════════════════════════════════
 function handleSearch(){ if(curPage==='inventory') renderInv(); }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open, .drawer-overlay.open').forEach(m=>m.classList.remove('open'));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open, .drawer-overlay.open, .sidebar.open').forEach(m=>{
+  m.classList.remove('open');
+  const bd = document.getElementById('sidebar-backdrop');
+  if (bd) bd.style.display = 'none';
+});});
+
+// MOBILE NAVIGATION MENU
+function toggleMobileSidebar() {
+  const sb = document.querySelector('.sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  if (sb) {
+    const isOpen = sb.classList.toggle('open');
+    if (bd) bd.style.display = isOpen ? 'block' : 'none';
+  }
+}
+
+// Automatically close mobile menu drawer on nav select
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (window.innerWidth <= 768) {
+      const sb = document.querySelector('.sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.remove('open');
+      if (bd) bd.style.display = 'none';
+    }
+  });
+});
 
 // INIT
 updateLocationList();
