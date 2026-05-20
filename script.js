@@ -189,9 +189,9 @@ function toggleAuthView(view) {
 function handleLogout() { auth.signOut(); }
 
 async function migrateLocalToCloud() {
-  const localItems = JSON.parse(localStorage.getItem('steward_items') || '[]');
-  const localLists = JSON.parse(localStorage.getItem('steward_lists') || '[]');
-  const localEvs = JSON.parse(localStorage.getItem('steward_events') || '[]');
+  const localItems = JSON.parse(localStorage.getItem('inventarium_items') || '[]');
+  const localLists = JSON.parse(localStorage.getItem('inventarium_lists') || '[]');
+  const localEvs = JSON.parse(localStorage.getItem('inventarium_events') || '[]');
   if (!localItems.length && !localLists.length && !localEvs.length) return;
 
   const b = db.batch();
@@ -200,9 +200,9 @@ async function migrateLocalToCloud() {
   localEvs.forEach(e => { if(e.id) b.set(db.collection('events').doc(e.id), e); });
   await b.commit();
 
-  localStorage.removeItem('steward_items');
-  localStorage.removeItem('steward_lists');
-  localStorage.removeItem('steward_events');
+  localStorage.removeItem('inventarium_items');
+  localStorage.removeItem('inventarium_lists');
+  localStorage.removeItem('inventarium_events');
 }
 
 // ═══════════════════════════════════════
@@ -250,10 +250,10 @@ function logAct(msg, cat) {
 }
 
 function getSC(cat) {
-  const s = localStorage.getItem('steward_sc_'+cat);
+  const s = localStorage.getItem('inventarium_sc_'+cat);
   return s ? JSON.parse(s) : [...DEFAULT_SC[cat]||[]];
 }
-function saveSC(cat, arr) { localStorage.setItem('steward_sc_'+cat, JSON.stringify(arr)); }
+function saveSC(cat, arr) { localStorage.setItem('inventarium_sc_'+cat, JSON.stringify(arr)); }
 
 // ═══════════════════════════════════════
 // NAV
