@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Strictly privatize every user's profile and all subcollections
+    // (categories, items, lists, events, activity, schedules, messages, members)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Deny all access to any other/global collection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

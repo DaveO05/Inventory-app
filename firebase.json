@@ -1,8 +1,16 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "hosting": {
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
+      "README.md",
+      "styles.css",
+      "docs/**",
+      "agentic-awesome-skills/**",
       "**/.*",
       "**/node_modules/**"
     ],

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="inventariumFacetI">
+      <path d="M16 4H48V15H38V49H48V60H16V49H26V15H16V4Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#inventariumFacetI)">
+    <rect x="16" y="4" width="16" height="56" fill="#0062D1"/>
+    <rect x="32" y="4" width="16" height="56" fill="#0EA5E9"/>
+    <polygon points="16,24 32,42 32,60 16,60" fill="#003DA5"/>
+    <polygon points="32,50 48,36 48,44 32,58" fill="#0044B4"/>
+    <polygon points="16,4 32,4 32,15 16,15" fill="#0055C4"/>
+  </g>
+</svg>
+
